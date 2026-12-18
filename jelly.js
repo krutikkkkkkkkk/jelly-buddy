@@ -26,6 +26,8 @@
   let eyeStyle = 'dots';
   let bodies = [];
   let selected = null;
+  let statusTimer = 0;
+  let editing = false;
   let made = 0;
 
   function rng(seed) {
@@ -963,7 +965,7 @@
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = canvas.clientWidth; Hh = canvas.clientHeight;
-    LEFT = sideOpen() ? Math.round(lib.getBoundingClientRect().right) : 0;
+    LEFT = sideOpen() && wide.matches ? lib.offsetWidth : 0;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(Hh * dpr);
     if (bodies.length) layout(false);
   }
@@ -974,7 +976,7 @@
     ctx.clearRect(0, 0, W, Hh);
     ctx.imageSmoothingQuality = 'high';
     for (const b of bodies) b.drawShadow();
-    if (bodies.length > 1 && selected) selected.drawMarker();
+    if (editing && selected) selected.drawMarker();
     for (const b of bodies) b.draw();
   }
 
@@ -985,6 +987,7 @@
   function select(b) {
     selected = b;
     document.body.classList.toggle('has-pick', !!b);
+    if (b) { clearTimeout(statusTimer); statusEl.classList.remove('show'); }
     for (const btn of accButtons) btn.setAttribute('aria-pressed', String(!!b && b.accessory === btn.dataset.acc));
   }
 
@@ -1004,7 +1007,7 @@
 
   // ---------- interaction ----------
   function eyeAt(x, y) {
-    if (eyeStyle === 'off') return null;
+    if (!editing || eyeStyle === 'off') return null;
     for (let k = bodies.length - 1; k >= 0; k--) {
       const b = bodies[k];
       for (let j = 0; j < 2; j++) {
@@ -1033,7 +1036,7 @@
     ptr.eye = -1; ptr.body = null;
     const eh = eyeAt(x, y);
     const b = eh ? eh[0] : bodyAt(x, y);
-    if (b) { select(b); bringToFront(b); ptr.body = b; }
+    if (b) { if (editing) select(b); bringToFront(b); ptr.body = b; }
     if (eh) {
       ptr.eye = eh[1];
     } else if (b) {
@@ -1077,9 +1080,10 @@
     if (!tap || ptr.eye >= 0) return;
     const b = ptr.body;
     if (b) {
-      const dx = b.pose.cx - x, dy = b.pose.cy - y, d = Math.hypot(dx, dy) || 1;
-      b.impulse((dx / d) * 900 * sc, (dy / d) * 900 * sc, x, y, R * 0.7);
-    } else {
+      // a poke; in edit mode just a little wiggle to show it was picked
+      const dx = b.pose.cx - x, dy = b.pose.cy - y, d = Math.hypot(dx, dy) || 1, k = editing ? 0.35 : 1;
+      b.impulse((dx / d) * 900 * sc * k, (dy / d) * 900 * sc * k, x, y, R * 0.7);
+    } else if (editing) {
       select(null);
     }
   }
@@ -1087,7 +1091,6 @@
   canvas.addEventListener('pointercancel', release);
 
   // ---------- adding, removing and loading artwork ----------
-  let statusTimer = 0;
   function say(msg, bad) {
     clearTimeout(statusTimer);
     if (msg) statusEl.textContent = msg;
@@ -1184,6 +1187,25 @@
   segmented('data-mat', (m) => { material = m; for (const b of bodies) b.impulse(0, -160 * sc, 0, 0, 0); drawLibrary(); });
   segmented('data-eyes', (s) => { eyeStyle = s; drawLibrary(); });
 
+  // ---------- edit mode ----------
+  const editBtn = document.getElementById('edit');
+  const hintEl = document.querySelector('.hint');
+  const HINTS = {
+    play: 'Drag, fling and poke. Press Edit to dress them up.',
+    edit: 'Tap a buddy to dress it or remove it. Drag its eyes to move them.',
+  };
+  function setEditing(on) {
+    editing = on;
+    document.body.classList.toggle('editing', on);
+    editBtn.setAttribute('aria-pressed', String(on));
+    editBtn.querySelector('span').textContent = on ? 'Done' : 'Edit';
+    hintEl.textContent = on ? HINTS.edit : HINTS.play;
+    if (!on) select(null);
+    else if (!selected) say('Tap a buddy to dress it.');
+  }
+  editBtn.addEventListener('click', () => setEditing(!editing));
+  window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && editing) setEditing(false); });
+
   function boopAll() {
     bodies.forEach((b, i) => setTimeout(() => b.hop((Math.random() - 0.5) * 0.7), i * 90));
   }
@@ -1203,7 +1225,9 @@
   const thumbTex = new Map();
   let libColour = 5;
 
-  function sideOpen() { return wide.matches || document.body.classList.contains('lib-open'); }
+  function sideOpen() {
+    return wide.matches ? !document.body.classList.contains('lib-collapsed') : document.body.classList.contains('lib-open');
+  }
   function overLibrary(cx, cy) {
     if (!sideOpen()) return false;
     const r = lib.getBoundingClientRect();
@@ -1348,8 +1372,21 @@
     });
   }
 
-  document.getElementById('lib-toggle').addEventListener('click', () => { document.body.classList.add('lib-open'); resize(); });
-  document.getElementById('lib-close').addEventListener('click', () => { document.body.classList.remove('lib-open'); resize(); });
+  // on wide screens the library is a sidebar that folds away; on phones it slides over the page
+  function setCollapsed(on) {
+    document.body.classList.toggle('lib-collapsed', on);
+    try { localStorage.setItem('jelly-lib-collapsed', on ? '1' : '0'); } catch (e) {}
+    resize();
+  }
+  try { if (localStorage.getItem('jelly-lib-collapsed') === '1') document.body.classList.add('lib-collapsed'); } catch (e) {}
+  document.getElementById('lib-toggle').addEventListener('click', () => {
+    if (wide.matches) setCollapsed(false);
+    else { document.body.classList.add('lib-open'); resize(); }
+  });
+  document.getElementById('lib-close').addEventListener('click', () => {
+    if (wide.matches) setCollapsed(true);
+    else { document.body.classList.remove('lib-open'); resize(); }
+  });
   wide.addEventListener('change', resize);
   buildLibrary();
   drawLibrary();
@@ -1401,7 +1438,7 @@
     .then((list) => {
       bodies = list;
       layout(true);
-      select(null);
+      setEditing(false);
       requestAnimationFrame(frame);
     });
 
@@ -1420,7 +1457,7 @@
     load: loadUser,
     spawn: (shape, x, y) => spawn({ kind: 'shape', shape }, x == null ? null : [x, y]),
     info: () => ({
-      count: bodies.length, material, eyeStyle,
+      count: bodies.length, material, eyeStyle, editing, side: LEFT,
       selected: bodies.indexOf(selected),
       bodies: bodies.map((b) => ({ acc: b.accessory, x: Math.round(b.pose.cx), y: Math.round(b.pose.cy), n: b.n })),
     }),

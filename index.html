@@ -19,8 +19,9 @@
   <aside id="library" aria-label="Buddy library">
     <div class="lib-head">
       <h2>Library</h2>
-      <button type="button" class="icon" id="lib-close" aria-label="Close library" title="Close library">
-        <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M6 6l10 10M16 6 6 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <button type="button" class="icon" id="lib-close" aria-label="Hide library" title="Hide library">
+        <svg class="when-wide" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="16" height="14" rx="3"/><path d="M8.5 4v14M15 8.5 12.5 11l2.5 2.5"/></svg>
+        <svg class="when-narrow" viewBox="0 0 22 22" aria-hidden="true"><path d="M6 6l10 10M16 6 6 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
       </button>
     </div>
     <p class="lib-hint">Drag a buddy onto the floor, or tap to add it. Drag one back here to put it away.</p>
@@ -63,6 +64,10 @@
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="2" fill="currentColor"/><rect x="11" y="3" width="6" height="6" rx="2" fill="currentColor"/><rect x="3" y="11" width="6" height="6" rx="2" fill="currentColor"/><rect x="11" y="11" width="6" height="6" rx="2" fill="currentColor"/></svg>
         Library
       </button>
+      <button type="button" class="btn boxed" id="edit" aria-pressed="false">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.8 3.6l3.6 3.6L7.6 16H4v-3.6z"/><path d="M11 5.4l3.6 3.6"/></svg>
+        <span>Edit</span>
+      </button>
       <button type="button" class="btn primary" id="upload">
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 14V4m0 0L5.5 8.5M10 4l4.5 4.5M4 16.5h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Upload SVG
@@ -82,7 +87,7 @@
       </div>
       <input type="file" id="file" accept=".svg,image/svg+xml" hidden>
     </nav>
-    <p class="hint">Tap a buddy to dress it, tap the floor to finish. Drop or paste an SVG to add your own.</p>
+    <p class="hint">Drag, fling and poke. Press Edit to dress them up.</p>
     <footer class="credit">Created by <a href="https://x.com/krutikkkkkkkkk" target="_blank" rel="noopener">Krutik Raut</a></footer>
   </div>
 

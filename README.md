@@ -11,7 +11,8 @@ Squishy jelly buddies with googly eyes. Drag them, fling them, poke them, dress 
 - **Your own SVGs** — upload, drop or paste any SVG and it becomes a buddy with its own colours. Uploads stay in the library so you can add them again.
 - **Materials** — Jelly (glossy), Soft (matte soft-touch) and Felt (fuzzy, velvety).
 - **Eyes** — Dots that blink, Googly eyes that rattle around, or none. Drag an eye to move it.
-- **Accessories** — tap a buddy, then give it a beret, round glasses, sunglasses or frog eyes.
+- **Edit mode** — press Edit, tap a buddy, then give it a beret, round glasses, sunglasses or frog eyes, move its eyes, or remove it. Press Done (or Escape) to go back to playing.
+- **Collapsible library** — fold the sidebar away for a clean stage; it remembers your choice.
 
 ## How it works
 

@@ -35,6 +35,7 @@ body {
 
 /* ---------- wordmark ---------- */
 .top {
+  transition: left 0.28s cubic-bezier(0.3, 1.3, 0.5, 1);
   position: fixed;
   top: max(30px, env(safe-area-inset-top));
   left: calc(var(--side) + 36px);
@@ -179,14 +180,14 @@ body {
 .seg button:hover { color: var(--ink); }
 .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
 
-/* the wardrobe only appears once a buddy is tapped; it keeps its space so nothing jumps */
+/* the wardrobe only appears in edit mode; it keeps its space so nothing jumps */
 .wardrobe {
   visibility: hidden;
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 0.18s ease, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), visibility 0s linear 0.18s;
 }
-body.has-pick .wardrobe {
+body.editing .wardrobe {
   visibility: visible;
   opacity: 1;
   transform: none;
@@ -194,6 +195,13 @@ body.has-pick .wardrobe {
 }
 
 /* the wardrobe, for whichever buddy was tapped last */
+body.editing:not(.has-pick) .wardrobe .icon { opacity: 0.35; pointer-events: none; }
+
+#edit[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
 .icon {
   display: grid;
   place-items: center;
@@ -270,7 +278,10 @@ body.has-pick .wardrobe {
   font-size: 15px;
   font-weight: 800;
 }
-#lib-close { display: none; }
+#lib-close .when-narrow { display: none; }
+body.lib-collapsed { --side: 0px; }
+body.lib-collapsed #library { transform: translateX(-102%); }
+body.lib-collapsed #lib-toggle { display: inline-flex; }
 .lib-hint {
   margin: 8px 0 16px;
   font-size: 13px;
@@ -402,7 +413,8 @@ body.dropping::after {
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.16);
   }
   body.lib-open #library { transform: none; }
-  #lib-close { display: grid; }
+  #lib-close .when-wide { display: none; }
+  #lib-close .when-narrow { display: block; }
   #lib-toggle { display: inline-flex; }
   #library.putaway .putaway-note { width: calc(min(300px, 84vw) - 24px); }
   .top { left: 20px; }
