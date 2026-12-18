@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jelly Buddy</title>
+<meta name="description" content="Squishy jelly buddies with googly eyes. Drag, fling and poke them, dress them up, or turn any SVG into one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Modak&family=Nunito:wght@400..1000&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>jelly buddy</h1>
+    <p>Squishy buddies, and any SVG you give them. Drag, fling and poke.</p>
+  </header>
+
+  <aside id="library" aria-label="Buddy library">
+    <div class="lib-head">
+      <h2>Library</h2>
+      <button type="button" class="icon" id="lib-close" aria-label="Close library" title="Close library">
+        <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M6 6l10 10M16 6 6 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="lib-hint">Drag a buddy onto the floor, or tap to add it. Drag one back here to put it away.</p>
+    <div class="swatches" id="lib-colours" role="group" aria-label="Colour"></div>
+    <div class="tiles" id="lib-shapes"></div>
+    <h3>Your SVGs</h3>
+    <div class="tiles" id="lib-mine"><p class="empty">SVGs you upload stay here, so you can add them again.</p></div>
+    <div class="putaway-note" aria-hidden="true">Drop to put away</div>
+  </aside>
+
+  <canvas id="stage" aria-label="A row of squishy characters with eyes. Drag to stretch and throw them; tap one to dress it."></canvas>
+
+  <div class="dock">
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <div class="tray wardrobe" role="group" aria-label="Accessory for the selected buddy">
+      <button type="button" class="icon" data-acc="none" aria-label="No accessory" title="No accessory" aria-pressed="false">
+        <svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.9 16.1 16.1 5.9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="icon" data-acc="beret" aria-label="Beret" title="Beret" aria-pressed="false">
+        <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2.6 13.2c0-3.4 3.9-5.7 8.6-5.7s8.2 2.2 8.2 4.9c0 1.7-3.6 2.9-8.3 2.9s-8.5-.6-8.5-2.1Z" fill="currentColor"/><ellipse cx="12.4" cy="5.4" rx="1.3" ry="1.8" fill="currentColor"/></svg>
+      </button>
+      <button type="button" class="icon" data-acc="glasses" aria-label="Round glasses" title="Round glasses" aria-pressed="false">
+        <svg viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6.3" cy="12" r="3.9"/><circle cx="15.7" cy="12" r="3.9"/><path d="M10.2 11.4q.8-1.1 1.6 0"/></svg>
+      </button>
+      <button type="button" class="icon" data-acc="shades" aria-label="Sunglasses" title="Sunglasses" aria-pressed="false">
+        <svg viewBox="0 0 22 22" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6.3" cy="12" r="3.9" fill="currentColor"/><circle cx="15.7" cy="12" r="3.9" fill="currentColor"/><path d="M10.2 11.4q.8-1.1 1.6 0" fill="none"/></svg>
+      </button>
+      <button type="button" class="icon" data-acc="frog" aria-label="Frog eyes" title="Frog eyes" aria-pressed="false">
+        <svg viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.2 18.5c0-4.6 3.5-7.4 7.8-7.4s7.8 2.8 7.8 7.4Z"/><circle cx="6.9" cy="8.6" r="3"/><circle cx="15.1" cy="8.6" r="3"/><circle cx="7.2" cy="8.8" r=".9" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.8" r=".9" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <span class="rule" aria-hidden="true"></span>
+      <button type="button" class="icon" id="remove" aria-label="Remove this buddy" title="Remove this buddy">
+        <svg viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 6.4h13.6M8.7 6.4V4.6h4.6v1.8M6 6.4l.9 11.4h8.2l.9-11.4"/></svg>
+      </button>
+    </div>
+
+    <nav class="bar" aria-label="Controls">
+      <button type="button" class="btn boxed" id="lib-toggle">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="2" fill="currentColor"/><rect x="11" y="3" width="6" height="6" rx="2" fill="currentColor"/><rect x="3" y="11" width="6" height="6" rx="2" fill="currentColor"/><rect x="11" y="11" width="6" height="6" rx="2" fill="currentColor"/></svg>
+        Library
+      </button>
+      <button type="button" class="btn primary" id="upload">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 14V4m0 0L5.5 8.5M10 4l4.5 4.5M4 16.5h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Upload SVG
+      </button>
+      <div class="tray">
+        <div class="seg" role="group" aria-label="Material">
+          <button type="button" data-mat="soft" aria-pressed="false">Soft</button>
+          <button type="button" data-mat="felt" aria-pressed="false">Felt</button>
+          <button type="button" data-mat="jelly" aria-pressed="true">Jelly</button>
+        </div>
+        <div class="seg" role="group" aria-label="Eyes">
+          <button type="button" data-eyes="dots" aria-pressed="true">Dots</button>
+          <button type="button" data-eyes="googly" aria-pressed="false">Googly</button>
+          <button type="button" data-eyes="off" aria-pressed="false">No eyes</button>
+        </div>
+        <button type="button" class="btn" id="boop" title="Make everyone hop (Space)">Boop</button>
+      </div>
+      <input type="file" id="file" accept=".svg,image/svg+xml" hidden>
+    </nav>
+    <p class="hint">Tap a buddy to dress it, tap the floor to finish. Drop or paste an SVG to add your own.</p>
+    <footer class="credit">Created by <a href="https://x.com/krutikkkkkkkkk" target="_blank" rel="noopener">Krutik Raut</a></footer>
+  </div>
+
+  <canvas id="ghost" aria-hidden="true"></canvas>
+
+  <script src="jelly.js"></script>
+</body>
+</html>
